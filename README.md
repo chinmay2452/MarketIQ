@@ -24,9 +24,9 @@ The project uses SAS Viya for data preparation, statistical analysis, visualizat
 | Data preparation | SAS Studio |
 | Visualization | SAS Visual Analytics / PROC SGPLOT |
 | Statistical analysis | SAS procedures |
-| Predictive modeling | SAS Model Studio (planned) |
-| Source control | GitHub (planned integration) |
-| CI/CD | Jenkins (planned integration) |
+| Predictive modeling | SAS Model Studio |
+| Source control | Git and GitHub |
+| CI/CD | GitHub Actions |
 
 ## 3. Data Sources
 
@@ -226,7 +226,49 @@ The intercept-only model achieved validation ASE of 0.9170, compared with 0.9176
 
 The current regression model does not demonstrate predictive improvement over the baseline. It is retained as an initial modeling experiment, not as a production-ready predictive model.
 
-## 5. Overall Data Quality and Analytical Limitations
+## 5. Predictive Analysis Dashboard
+
+The Predictive Analysis dashboard has been restored in SAS Visual Analytics using the row-level regression scoring output generated in SAS Studio.
+
+The dashboard presents three KPI cards and three visualizations to compare actual sales with model predictions and communicate prediction errors.
+
+### Dashboard datasets
+
+The following dashboard-ready datasets were created and promoted to the CASUSER caslib:
+
+| CASUSER Dataset | Observations | Purpose |
+|---|---:|---|
+| PREDICTION_DETAIL | 3,246 | Row-level actual sales, predicted sales, prediction errors, product type and model partition |
+| PRODUCT_TYPE_COMPARISON | 2 | Validation-set average actual and predicted sales grouped by product type |
+| PREDICTION_KPI | 1 | Validation-set performance metrics for KPI cards |
+
+### Dashboard components
+
+1. **Average Actual Sales** — displays average actual sales on the validation dataset.
+2. **Average Predicted Sales** — displays average model-predicted sales.
+3. **Accuracy within ±20%** — displays the percentage of validation observations whose absolute percentage prediction error is no greater than 20%.
+4. **Actual vs Predicted Sales** — scatterplot comparing actual and predicted sales.
+5. **Prediction Error Distribution** — displays the distribution of prediction errors.
+6. **Actual vs Predicted Average Sales by Product Type** — compares average actual and predicted sales across product categories.
+
+### Validation results
+
+The dashboard uses 968 validation observations for its model-performance KPIs.
+
+| Metric | Result |
+|---|---:|
+| Validation observations | 968 |
+| Average actual sales | 6,489.90 |
+| Average predicted sales | 3,337.13 |
+| Accuracy within ±20% | 16.63% |
+| Mean absolute error | 4,643.70 |
+| Mean absolute percentage error | 87.23% |
+
+The model substantially underpredicts sales on average. Its predictive performance is weak, and these results should be interpreted as an initial modeling outcome rather than evidence of a production-ready forecasting system.
+
+The dashboard communicates both the model's predictions and its limitations.
+
+## 6. Overall Data Quality and Analytical Limitations
 
 1. Sales dates are missing for 1,726 of 5,002 transactions.
 2. Sales values are strongly right-skewed.
@@ -236,8 +278,36 @@ The current regression model does not demonstrate predictive improvement over th
 6. Department and product code type have a strong structural correspondence.
 7. The initial regression model has very low explanatory power.
 8. Correlations between mathematically related aggregated measures must be interpreted carefully.
+9. The predictive model substantially underpredicts sales and requires further improvement.
 
-## 6. Project Status
+## 7. Version Control and CI/CD
+
+### Version Control — Git and GitHub
+
+GitHub is used as the central repository for MarketIQ source code and project documentation.
+
+Repository: [github.com/chinmay2452/MarketIQ](https://github.com/chinmay2452/MarketIQ)
+
+Git provides version tracking for:
+- SAS analytical programs.
+- Data preparation and modeling code.
+- Project documentation.
+- CI configuration and validation scripts.
+
+### Continuous Integration — GitHub Actions
+
+GitHub Actions is the selected CI platform for automating repository validation.
+
+The planned workflow will:
+1. Trigger on pushes and pull requests to the main branch.
+2. Check out the latest repository version.
+3. Validate the project structure and required SAS source files.
+4. Run automated repository-level tests.
+5. Report workflow success or failure.
+
+**Integration limitation:** GitHub-hosted runners do not automatically have access to SAS Viya. The initial CI workflow validates repository structure and source-file integrity; it does not execute SAS programs, train models, update CASUSER tables or deploy the Visual Analytics report. Automated SAS execution can be considered separately once a supported and securely authenticated SAS Viya integration is configured.
+
+## 8. Project Status
 
 | Module | Status |
 |---|---|
@@ -247,18 +317,20 @@ The current regression model does not demonstrate predictive improvement over th
 | Supplier Intelligence | Completed |
 | Statistical Analysis | Completed |
 | Correlation & Regression | Completed |
-| SAS Model Studio | Next phase |
-| Visual Analytics Dashboard | Planned |
-| GitHub integration | Planned |
-| Jenkins CI/CD integration | Planned |
+| Regression Scoring Output | Generated |
+| Predictive Analysis Datasets | Promoted to CASUSER |
+| Predictive Analysis Dashboard | Completed |
+| GitHub Version Control | Established |
+| GitHub Actions CI | Setup and validation in progress |
 
-## 7. Next Phase — Predictive Modeling
+## 9. Future Improvements
 
-The next phase will use SAS Model Studio to investigate more meaningful predictive models.
-
-The objective is to establish a reliable baseline, evaluate candidate algorithms, prevent data leakage and assess performance on unseen data.
-
-Model selection and evaluation will depend on the prediction target and the fields that can be validated.
+- Investigate additional predictors to improve regression performance.
+- Establish a stronger baseline and evaluate alternative models.
+- Review date quality, feature relevance and validation methodology.
+- Improve prediction accuracy before treating the model as operationally reliable.
+- Extend GitHub Actions with SAS program execution if a supported SAS Viya integration becomes available.
+- Maintain clear separation between source code, raw data, temporary SAS outputs and generated analytical artifacts.
 
 ---
 
