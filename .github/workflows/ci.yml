@@ -1,0 +1,29 @@
+
+name: MarketIQ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-repository:
+    name: Validate repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check repository structure
+        run: |
+          test -f README.md
+          SAS_COUNT=$(find . -type f -name "*.sas" | wc -l)
+          echo "SAS files found: $SAS_COUNT"
+          test "$SAS_COUNT" -gt 0
+          echo "Repository validation passed!"
