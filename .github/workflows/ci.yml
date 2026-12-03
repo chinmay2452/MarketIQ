@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: marketiq-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-repository:
     name: Validate repository
@@ -20,10 +24,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check repository structure
-        run: |
-          test -f README.md
-          SAS_COUNT=$(find . -type f -name "*.sas" | wc -l)
-          echo "SAS files found: $SAS_COUNT"
-          test "$SAS_COUNT" -gt 0
-          echo "Repository validation passed!"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository validation tests
+        run: python -m unittest discover -s tests -v
