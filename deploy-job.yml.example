@@ -1,0 +1,12 @@
+deploy:
+  name: Deploy MarketIQ dashboard
+  needs: validate-repository
+  if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  runs-on: ubuntu-latest
+  steps:
+    - name: Trigger Render deployment
+      env:
+        DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      run: |
+        test -n "$DEPLOY_HOOK"
+        curl --fail --silent --show-error -X POST "$DEPLOY_HOOK"
